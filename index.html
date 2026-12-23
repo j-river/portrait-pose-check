@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait Pose Check | FaceHarmony</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ed;color:#163c38;font:17px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:1050px}a{color:#09655c}main{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}canvas{width:100%;border-radius:24px;cursor:crosshair;background:#153934}h1{font:normal clamp(44px,6vw,72px)/1 Georgia;margin:20px 0;letter-spacing:-2px}label,button{display:inline-block;background:#145449;color:white;padding:12px 19px;border-radius:30px;cursor:pointer;font:inherit;border:0}button{background:#dce7dc;color:#163c38}small{font-size:14px}output{display:block;padding:16px 0;border-top:1px solid #bbc8bf;margin-top:24px;font-weight:600}footer{margin-top:32px}input{max-width:100%}input::file-selector-button{background:#145449;color:white;padding:12px 16px;border:0;border-radius:30px;cursor:pointer} @media(max-width:720px){main{grid-template-columns:1fr}canvas{max-height:none}}
+</style>
+<main><section><small>FACEHARMONY &nbsp; / &nbsp; PHOTO TOOLS</small>
+<h1>Is your portrait level?</h1>
+<p>Choose a photo and tap the center of each pupil. A tilted camera can make one eye look higher. Try the illustration first.</p>
+<input id="file" type="file" aria-label="Choose portrait" accept="image/png,image/jpeg,image/webp">
+<output id="info" aria-live="polite"></output>
+<button id="reset">Try again</button> <button id="sample">Use sample</button>
+<p><small>Runs locally. No photo upload. The line measures tilt in the image. Natural eye asymmetry and camera angle both affect it.</small></p></section>
+<canvas id="view" width="640" height="720" aria-label="Portrait with eye line and image center guides"></canvas></main>
+<footer>Explore <a href="https://face-harmony.org/face-symmetry-test">FaceHarmony’s face symmetry test</a> · <a href="https://face-harmony.org/methodology">Methodology</a> · <a href="https://github.com/j-river/portrait-pose-check">Source</a></footer>
+<script type="module">
+import {checkPortrait} from './index.js'
+const $=id=>document.getElementById(id), c=$('view'),g=c.getContext('2d')
+let points=[],photo=null,w=640,h=720,seq=0
+function oval(x,y,a,b,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fill()}
+function line(x,y,u,v,color){g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
+function draw(){
+ c.width=640;c.height=Math.round(640*h/w)
+ if(photo)g.drawImage(photo,0,0,c.width,c.height)
+ else{
+ oval(320,760,275,220,'#ebb367');g.save();g.translate(320,333);g.rotate(.12)
+ oval(0,-35,193,248,'#0a2327');oval(0,0,166,224,'#efbd9d')
+ for(const x of [-72,72]){oval(x,0,34,16,'white');oval(x,0,13,15,'#162f34');oval(x-4,-4,4,4,'white');line(x-31,-38,x+31,-38,'#522')}
+ g.lineWidth=5;line(0,4,-13,62,'#bb7958');line(-13,62,8,62,'#bb7958')
+ g.beginPath();g.arc(0,64,64,.8,2.34);g.strokeStyle='#9d483a';g.stroke();g.restore()
+ }
+ g.lineWidth=2;g.setLineDash([6,8]);line(320,0,320,c.height,'#fff9');g.setLineDash([])
+ const q=points.map(([x,y])=>[x*640/w,y*c.height/h])
+ $('info').textContent=q.length?'Tap the other pupil.':'Tap either pupil to begin.'
+ if(q.length===2){
+ try{
+ const r=checkPortrait(w,h,...points)
+ $('info').textContent='Tilt '+r.rollDeg.toFixed(1)+'° · Eye midpoint '+Math.abs(r.offsetPct).toFixed(1)+'% '+(r.offsetPct<0?'left':'right')+' of center'
+ line(...q[0],...q[1],'#67ffdb')
+ }catch(e){$('info').textContent=e.message}
+ }
+ for(const [x,y] of q)oval(x,y,6,6,'#67ffdb')
+}
+c.onclick=e=>{const r=c.getBoundingClientRect();if(points.length===2)points=[];points.push([(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]);draw()}
+$('reset').onclick=()=>{points=[];draw()}
+function sample(){seq++;photo?.close();photo=null;$('file').value='';w=640;h=720;points=[[248.52,324.38],[391.48,341.62]];draw()}
+$('sample').onclick=sample
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ const n=++seq
+ try{
+ if(f.size>12*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error()
+ const im=await createImageBitmap(f)
+ if(n!==seq||im.height>im.width*4||im.width>im.height*4){im.close();throw Error()}
+ photo?.close();photo=im;w=im.width;h=im.height;points=[];draw()
+ }catch{if(n===seq)$('info').textContent='Choose a standard portrait JPG, PNG or WebP up to 12 MB.'}
+}
+sample()
+</script></html>

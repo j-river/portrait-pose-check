@@ -1,0 +1,24 @@
+{
+  "name": "portrait-pose-check",
+  "version": "0.1.0",
+  "description": "Check portrait eye-line roll and horizontal framing from two eye centers, locally in JS.",
+  "type": "module",
+  "exports": "./index.js",
+  "files": [
+    "index.js",
+    "index.html"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "repository": "github:j-river/portrait-pose-check",
+  "homepage": "https://face-harmony.org/",
+  "keywords": [
+    "portrait",
+    "landmarks",
+    "face-alignment",
+    "photography",
+    "faceharmony"
+  ]
+}
