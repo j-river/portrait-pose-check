@@ -1,59 +1,35 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portrait Pose Check | FaceHarmony</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait Pose Check – Straighten a Headshot & Crop a Profile Photo | FaceHarmony</title>
+<meta name="description" content="Level a tilted selfie, center your eyes and export a square avatar or 4:5 headshot. Two manual points, local processing, no sign-up.">
 <style>
-*{box-sizing:border-box}body{background:#f6f4ed;color:#163c38;font:17px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:1050px}a{color:#09655c}main{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}canvas{width:100%;border-radius:24px;cursor:crosshair;background:#153934}h1{font:normal clamp(44px,6vw,72px)/1 Georgia;margin:20px 0;letter-spacing:-2px}label,button{display:inline-block;background:#145449;color:white;padding:12px 19px;border-radius:30px;cursor:pointer;font:inherit;border:0}button{background:#dce7dc;color:#163c38}small{font-size:14px}output{display:block;padding:16px 0;border-top:1px solid #bbc8bf;margin-top:24px;font-weight:600}footer{margin-top:32px}input{max-width:100%}input::file-selector-button{background:#145449;color:white;padding:12px 16px;border:0;border-radius:30px;cursor:pointer} @media(max-width:720px){main{grid-template-columns:1fr}canvas{max-height:none}}
-</style>
-<main><section><small>FACEHARMONY &nbsp; / &nbsp; PHOTO TOOLS</small>
-<h1>Is your portrait level?</h1>
-<p>Choose a photo and tap the center of each pupil. A tilted camera can make one eye look higher. Try the illustration first.</p>
-<input id="file" type="file" aria-label="Choose portrait" accept="image/png,image/jpeg,image/webp">
-<output id="info" aria-live="polite"></output>
-<button id="reset">Try again</button> <button id="sample">Use sample</button>
-<p><small>Runs locally. No photo upload. The line measures tilt in the image. Natural eye asymmetry and camera angle both affect it.</small></p></section>
-<canvas id="view" width="640" height="720" aria-label="Portrait with eye line and image center guides"></canvas></main>
-<footer>Explore <a href="https://face-harmony.org/face-symmetry-test">FaceHarmony’s face symmetry test</a> · <a href="https://face-harmony.org/methodology">Methodology</a> · <a href="https://github.com/j-river/portrait-pose-check">Source</a></footer>
-<script type="module">
-import {checkPortrait} from './index.js'
-const $=id=>document.getElementById(id), c=$('view'),g=c.getContext('2d')
-let points=[],photo=null,w=640,h=720,seq=0
-function oval(x,y,a,b,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fill()}
-function line(x,y,u,v,color){g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
-function draw(){
- c.width=640;c.height=Math.round(640*h/w)
- if(photo)g.drawImage(photo,0,0,c.width,c.height)
- else{
- oval(320,760,275,220,'#ebb367');g.save();g.translate(320,333);g.rotate(.12)
- oval(0,-35,193,248,'#0a2327');oval(0,0,166,224,'#efbd9d')
- for(const x of [-72,72]){oval(x,0,34,16,'white');oval(x,0,13,15,'#162f34');oval(x-4,-4,4,4,'white');line(x-31,-38,x+31,-38,'#522')}
- g.lineWidth=5;line(0,4,-13,62,'#bb7958');line(-13,62,8,62,'#bb7958')
- g.beginPath();g.arc(0,64,64,.8,2.34);g.strokeStyle='#9d483a';g.stroke();g.restore()
- }
- g.lineWidth=2;g.setLineDash([6,8]);line(320,0,320,c.height,'#fff9');g.setLineDash([])
- const q=points.map(([x,y])=>[x*640/w,y*c.height/h])
- $('info').textContent=q.length?'Tap the other pupil.':'Tap either pupil to begin.'
- if(q.length===2){
- try{
- const r=checkPortrait(w,h,...points)
- $('info').textContent='Tilt '+r.rollDeg.toFixed(1)+'° · Eye midpoint '+Math.abs(r.offsetPct).toFixed(1)+'% '+(r.offsetPct<0?'left':'right')+' of center'
- line(...q[0],...q[1],'#67ffdb')
- }catch(e){$('info').textContent=e.message}
- }
- for(const [x,y] of q)oval(x,y,6,6,'#67ffdb')
-}
-c.onclick=e=>{const r=c.getBoundingClientRect();if(points.length===2)points=[];points.push([(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]);draw()}
-$('reset').onclick=()=>{points=[];draw()}
-function sample(){seq++;photo?.close();photo=null;$('file').value='';w=640;h=720;points=[[248.52,324.38],[391.48,341.62]];draw()}
-$('sample').onclick=sample
-$('file').onchange=async e=>{
- const f=e.target.files[0];if(!f)return
- const n=++seq
- try{
- if(f.size>12*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error()
- const im=await createImageBitmap(f)
- if(n!==seq||im.height>im.width*4||im.width>im.height*4){im.close();throw Error()}
- photo?.close();photo=im;w=im.width;h=im.height;points=[];draw()
- }catch{if(n===seq)$('info').textContent='Choose a standard portrait JPG, PNG or WebP up to 12 MB.'}
-}
-sample()
-</script></html>
+*{box-sizing:border-box}body{margin:auto;padding:22px 4% 40px;max-width:1260px;background:#f8f7f2;color:#163e36;font:16px/1.55 system-ui}a{color:#116458;text-underline-offset:4px}header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #d5ded5;padding-bottom:18px}header a{font: bold 24px Georgia;text-decoration:none}small,.cap{font-size:13px;letter-spacing:.4px}.cap{font-weight:700;text-transform:uppercase;color:#99603f;letter-spacing:1.6px}h1,h2{font:normal clamp(36px,4.7vw,62px)/1.05 Georgia;letter-spacing:-1.5px;margin:24px 0 10px}h2{font-size:36px}p{margin:8px 0 18px;color:#435950}.desk{display:grid;grid-template-columns:1fr 1fr .92fr;gap:18px;margin-top:24px}figure{margin:0}figcaption{margin-bottom:8px;font-size:14px;font-weight:600}.frame{display:grid;place-items:center;background:#e3e9e1;border-radius:18px;overflow:hidden;aspect-ratio:3/4;position:relative}.frame canvas{position:absolute;max-width:100%;max-height:100%;width:auto;height:auto;inset:0;margin:auto}#input{cursor:crosshair;touch-action:manipulation}.panel{padding:20px;background:white;border:1px solid #dbe3dc;border-radius:18px}button,.upload{cursor:pointer;color:inherit;background:#eff2eb;border:1px solid transparent;font:600 14px system-ui;padding:11px 14px;border-radius:10px}button:hover,.upload:hover{border-color:#518776}.upload,button[aria-pressed=true]{background:#114e42;color:white}button:disabled{opacity:.45;cursor:auto}.upload{position:relative;display:block;text-align:center;font-size:16px}.upload:focus-within{outline:3px solid #eb9668}input[type=file]{opacity:0;position:absolute;inset:0;width:100%;cursor:pointer}strong{font-size:26px;font-weight:500;display:block}.stats{display:flex;justify-content:space-between;margin:15px 0}.panel p{font-size:14px}.panel button{flex:1}.panel .row{margin:9px 0}#save{background:#f7c39e;color:#3b2719;width:100%;font-size:16px}input[type=range]{width:100%;accent-color:#155348}section{margin:38px 0;padding-top:12px;border-top:1px solid #ccd9d0}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}h3{font:normal 24px Georgia;margin:15px 0 8px}.feature{background:#113e36;color:#fff;padding:24px;border-radius:20px;display:grid;grid-template-columns:1fr 1.1fr;gap:26px;align-items:center}.feature p,.feature a{color:#e2f0df}.feature img{width:100%;display:block}.pair{display:flex;gap:6px}.pair figure{width:50%}.feature h2{margin:0 0 16px}.feature a{color:#ffc49a}details{border-bottom:1px solid #d5ded5;padding:15px 0}summary{cursor:pointer;font-weight:600}footer{font-size:14px}#message{min-height:44px;margin:12px 0}#hint{font-size:14px} @media(max-width:930px){.desk{grid-template-columns:1fr 1fr}.panel{grid-column:1/-1}.stats{justify-content:space-around}.cols,.feature{grid-template-columns:1fr;gap:8px}.feature{padding:18px}.desk{gap:9px}figcaption{font-size:12px}header small{font-size:11px}}
+</style></head><body>
+<header><a href="https://face-harmony.org/" target="_blank" rel="noopener">FaceHarmony</a><small>● &nbsp;Local processing · No sign-up</small></header>
+<main><h1>Straighten your headshot</h1>
+<p>Mark both pupils to level the eye line, center your portrait and save a clean crop.</p>
+<div class="desk">
+<figure><figcaption class="row">01 &nbsp; Original <span id="badge">Tilted sample</span></figcaption><div class="frame"><canvas id="input" aria-label="Choose two pupil centers on the original"></canvas></div><p id="hint">Tap either pupil to start again. The dotted line marks the horizontal.</p></figure>
+<figure><figcaption class="row">02 &nbsp; Aligned <span id="size"></span></figcaption><div class="frame"><canvas id="result" aria-label="Corrected portrait"></canvas></div><p><small>Export excludes all guide lines.</small></p></figure>
+<div class="panel"><label class="upload">Choose your photo<input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
+<div class="row"><button id="sample">Sample</button><button id="reset">Clear points</button></div>
+<div class="stats"><small>Eye-line tilt<strong id="tilt">–</strong></small><small>Center offset<strong id="off">–</strong></small></div>
+<p role="status" id="message"></p>
+<div class="cap">Crop</div><div class="row"><button id="portrait" aria-pressed="true">4:5 Portrait</button><button id="square" aria-pressed="false">1:1 Avatar</button></div>
+<small>Eye height <span id="level">40%</span> from top</small><input id="slider" aria-label="Eye height from top" type="range" min="30" max="55" value="40">
+<button id="save" disabled>Download JPG ↓</button>
+</div></div>
+<small>JPG, PNG or WebP · Up to 12 MB · Your selected photo stays in this tab. The example uses a deliberately rotated sample.</small>
+<section><h2>Which crop should you keep?</h2><div class="cols">
+<div><h3>Profile photo</h3><p>Try the square crop for a GitHub or LinkedIn avatar. Imagine a circle inside the square. Keep the chin and hair away from the corners.</p></div>
+<div><h3>Team headshots</h3><p>Use 4:5 and keep eye height at 40% for each teammate. If a forehead gets clipped, move the slider right to leave more room above the eyes.</p></div>
+<div><h3>Symmetry comparison</h3><p>Compare the same camera distance and expression across shots. Keep the originals for a <a href="https://face-harmony.org/face-symmetry-test" target="_blank" rel="noopener">face symmetry test</a>. Leveling hides the original eye-height difference.</p></div></div></section>
+<div class="feature"><div class="pair"><figure><img loading="lazy" src="portrait.webp" alt="Original FaceHarmony portrait"><small>Original</small></figure><figure><img loading="lazy" src="bob.webp" alt="French bob styling simulation"><small>Style preview</small></figure></div>
+<div><h2>Would you go shorter?</h2><p>Compare the ends of the bob with the jawline. If you like the fringe more than the length, try a new part before booking a cut.</p><p><a href="https://face-harmony.org/sample-report?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=portrait" target="_blank" rel="noopener">Compare three sample hairstyles ↗</a></p><p>Use the <a href="https://face-harmony.org/face-shape-detector" target="_blank" rel="noopener">free face shape detector</a> to explore your proportions locally. Personalized hairstyle previews require a paid upload.</p></div></div>
+<section><h2>How the alignment works</h2>
+<p>Two points 100 pixels apart horizontally and 12 pixels apart vertically give an angle of arctan(12/100), about 6.8°. The editor rotates the whole photo by the opposite angle. It trims the edges to avoid blank corners. The center offset measures how far the eye midpoint sits from the center as a percentage of image width.</p>
+<details open><summary>Can I fix a turned head or a selfie shot from above?</summary><p>Two points measure the eye line in a flat image. For a turned head or a high camera angle, retake the photo at eye level. Natural differences between eyes can also tilt the line.</p></details>
+<details><summary>Why does the angle change when I tap again?</summary><p>At 100 pixels of horizontal separation, a two-pixel difference in height changes the angle by about 1.15°. Pick the center of each pupil and use an image where both eyes are clearly visible.</p></details>
+<details><summary>Will my portrait be uploaded or reshaped?</summary><p>This editor decodes the image locally and exports a new JPEG up to 1600 pixels tall. It applies one rotation and crop to the whole frame. No face recognition, beauty filters or image uploads. Keep your original for full resolution.</p></details></section></main>
+<footer><a href="https://face-harmony.org/methodology" target="_blank" rel="noopener">FaceHarmony measurement guide</a><a href="https://github.com/j-river/portrait-pose-check" target="_blank" rel="noopener">Open-source geometry library</a></footer>
+<script type="module" src="./editor.js"></script></body></html>

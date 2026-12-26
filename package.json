@@ -1,12 +1,15 @@
 {
   "name": "portrait-pose-check",
-  "version": "0.1.0",
-  "description": "Check portrait eye-line roll and horizontal framing from two eye centers, locally in JS.",
+  "version": "0.2.0",
+  "description": "Measure eye-line tilt and compute centered, level portrait crops in JavaScript.",
   "type": "module",
-  "exports": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./crop": "./crop.js"
+  },
   "files": [
     "index.js",
-    "index.html"
+    "crop.js"
   ],
   "scripts": {
     "test": "node --test"
